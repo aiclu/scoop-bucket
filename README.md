@@ -1,11 +1,11 @@
-# my-bucket
+# aiclu
 
 Xiangyu 的个人 Scoop bucket。
 
 ## 目录结构
 
 ```
-my-bucket/
+aiclu/
 ├── bucket/          # 应用 manifest（<app>.json），Scoop 会自动识别此子目录
 │   └── <app>.json
 └── README.md
@@ -15,13 +15,13 @@ my-bucket/
 
 ## 本地使用
 
-本 bucket 已位于 `$SCOOP\buckets\my-bucket`，无需额外 `scoop bucket add` 即可被识别：
+本 bucket 已位于 `$SCOOP\buckets\aiclu`，无需额外 `scoop bucket add` 即可被识别：
 
 ```powershell
 scoop bucket list
 scoop search <app>
-scoop info my-bucket/<app>
-scoop install my-bucket/<app>
+scoop info aiclu/<app>
+scoop install aiclu/<app>
 ```
 
 ## 添加新应用
@@ -46,7 +46,7 @@ scoop install my-bucket/<app>
 2. 校验 JSON 与 Scoop 解析：
 
 ```powershell
-scoop info my-bucket/hello
+scoop info aiclu/hello
 ```
 
 3. 提交：
@@ -58,25 +58,24 @@ git commit -m "hello: Add version 1.0.0"
 
 ## 发布到 GitHub（分享给他人）
 
-1. 在 GitHub 新建空仓库 `my-bucket`（不要勾选 README/LICENSE 初始化）。
+1. 在 GitHub 新建空仓库 `scoop-bucket`（不要勾选 README/LICENSE 初始化）；仓库名可与 bucket 名不同。
 2. 关联远程并推送：
 
 ```bash
-git remote add origin https://github.com/<your-name>/my-bucket.git
+git remote add origin https://github.com/aiclu/scoop-bucket.git
 git push -u origin main
 ```
 
-3. 其他人即可添加：
+3. 其他人即可添加（本地 bucket 名可自定义，这里用 `aiclu`）：
 
 ```powershell
-scoop bucket add my-bucket https://github.com/<your-name>/my-bucket.git
+scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
 ```
 
 ## 改名
 
-若想把 `my-bucket` 换成其他名字：
+Scoop 按 `$env:SCOOP\buckets` 下的目录名识别 bucket，直接重命名目录即可（**不要**先执行 `scoop bucket rm`，它会删除整个目录）：
 
 ```powershell
-scoop bucket rm my-bucket
-Rename-Item "$env:SCOOP\buckets\my-bucket" "<new-name>"
+Rename-Item "$env:SCOOP\buckets\aiclu" "<new-name>"
 ```
