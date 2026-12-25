@@ -2,27 +2,30 @@
 
 Xiangyu 的个人 Scoop bucket。
 
-## 目录结构
+## RemoteX
 
-```
-aiclu/
-├── bucket/          # 应用 manifest（<app>.json），Scoop 会自动识别此子目录
-│   └── <app>.json
-└── README.md
-```
-
-> 也支持把 `<app>.json` 直接放在仓库根目录；使用 `bucket/` 子目录与 ScoopInstaller/Main 官方布局一致，便于仓库根目录放文档、脚本和测试。
-
-## 本地使用
-
-本 bucket 已位于 `$SCOOP\buckets\aiclu`，无需额外 `scoop bucket add` 即可被识别：
+Windows x64 自包含包，包含 .NET 10 运行时。可从开始菜单或终端 `remotex` 启动。
 
 ```powershell
-scoop bucket list
-scoop search <app>
-scoop info aiclu/<app>
-scoop install aiclu/<app>
+scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
+scoop install aiclu/remotex
 ```
+
+更新前从托盘退出 RemoteX，再运行 `scoop update` 和 `scoop update remotex`。卸载用 `scoop uninstall remotex`，普通卸载保留持久化目录。**`scoop uninstall -p remotex` 会删除持久化数据和其中的备份。**
+
+### 数据与旧版升级
+
+- 个人安装使用 Scoop 原生 `persist`。安装目录的 `data` 指向 `<Scoop 根目录>\persist\remotex\data`，包含配置、默认 SQLite 数据库、附加数据源定义、Protocols、.icons、.locality 和默认日志。与普通版的 AppData 隔离。全局安装的持久化目录由该机器上的用户共享，个人凭据建议使用个人安装。
+- 从旧便携版升级前请先备份并退出托盘。首次个人安装若尚无持久化目录，会从上一个便携版本复制上述默认文件和 SQLite 伴随文件，保留原件。已有 `data` 时优先复用。全局安装不自动迁移。自定义数据库、脚本和外部路径请单独备份并检查，确认连接正常后再清理旧版。
+- 旧版若使用 AppData，程序不会自动读取或合并它。如需迁移，退出程序后先备份两边数据，再把 `%APPDATA%\RemoteX` 的配置、默认数据库和 Protocols 以及 `%LOCALAPPDATA%\RemoteX` 的 .icons 和 .locality 复制到空的持久化目录。检查 RemoteX.json 的 `SqliteDatabasePath`，要使用已复制的默认库请设为 `./RemoteX.db`。显式绝对路径仍指向原库。
+- 已发布的 2.0.15 不识别 `SCOOP_MANAGED`，仍从程序目录读写。使用本清单安装该版本时，安装后从持久化目录复制，Scoop 升级或普通卸载前再保存快照，原目录保留为 `before-snapshot-*`。此版本运行时请备份程序目录，勿用内置更新。旧清单同版本不会自动重装。
+- 支持 `SCOOP_MANAGED` 的新版本直接读写持久化目录，“关于”页可复制更新命令。此前的桌面快捷方式和开机启动项需重新创建以使用 `current`。
+
+### 清单维护
+
+GitHub Actions 每 6 小时检查一次，也可在 Actions 中手动运行 Sync RemoteX。只跟踪正式版，下载并核对自包含包的 SHA256 和必要文件，再更新 main 分支的清单。需要仓库允许 Actions 写入 main。包名或 .NET 主版本改变时同步修改脚本与清单。
+
+本地可用 PowerShell 7 运行 `./scripts/update-remotex.ps1 -Verify`，只验证当前清单与最新正式包，不写入文件。
 
 ## 添加新应用
 
@@ -54,28 +57,4 @@ scoop info aiclu/hello
 ```bash
 git add bucket/hello.json
 git commit -m "hello: Add version 1.0.0"
-```
-
-## 发布到 GitHub（分享给他人）
-
-1. 在 GitHub 新建空仓库 `scoop-bucket`（不要勾选 README/LICENSE 初始化）；仓库名可与 bucket 名不同。
-2. 关联远程并推送：
-
-```bash
-git remote add origin https://github.com/aiclu/scoop-bucket.git
-git push -u origin main
-```
-
-3. 其他人即可添加（本地 bucket 名可自定义，这里用 `aiclu`）：
-
-```powershell
-scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
-```
-
-## 改名
-
-Scoop 按 `$env:SCOOP\buckets` 下的目录名识别 bucket，直接重命名目录即可（**不要**先执行 `scoop bucket rm`，它会删除整个目录）：
-
-```powershell
-Rename-Item "$env:SCOOP\buckets\aiclu" "<new-name>"
 ```

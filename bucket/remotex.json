@@ -1,24 +1,68 @@
 {
     "version": "2.0.15",
-    "description": "One Remote Access Manager to Rule Them All",
+    "description": "RemoteX remote session manager and launcher (self-contained x64)",
     "homepage": "https://github.com/aiclu/RemoteX",
     "license": "GPL-3.0",
-    "notes": "Requires .NET 10 Desktop Runtime (Microsoft.WindowsDesktop.App 10.0).",
+    "notes": "Close RemoteX before 'scoop update remotex'. Back up portable files before cleanup. See https://github.com/aiclu/scoop-bucket#remotex",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.15/RemoteX-2.0.15-net10-x64.zip",
-            "hash": "a2a8d3d730dbde3fd42e91871c9dabcdbc66e096cdc04b2f89e2e52478333d93"
+            "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.15/RemoteX-2.0.15-net10-x64-self-contained.zip",
+            "hash": "c91be2013a3b0b7b1b4151cba9827269748401ea7d5b8a1ad89f28f847f81bf1"
         }
     },
     "bin": "RemoteX.exe",
+    "shortcuts": [
+        [
+            "RemoteX.exe",
+            "RemoteX"
+        ]
+    ],
+    "pre_install": [
+        "$data = Join-Path $persist_dir 'data'",
+        "$old = Get-ChildItem -LiteralPath (Split-Path $dir) -Directory | Where-Object { $_.Name -ne (Split-Path $dir -Leaf) -and $_.Name -match '^_?\\d+\\.\\d+\\.\\d+(\\.old)?$' } | Sort-Object { [version]($_.Name.TrimStart('_') -replace '\\.old$','') } -Descending | Select-Object -First 1",
+        "if ($old -and !$global -and !(Test-Path -LiteralPath $data) -and !(Test-Path -LiteralPath (Join-Path $old.FullName 'FORCE_INTO_APPDATA_MODE'))) {",
+        "    $files = @('RemoteX.json','RemoteX.dataSources.json','RemoteX.db','RemoteX.db-wal','RemoteX.db-shm','RemoteX.db-journal','Protocols','.icons','.locality','.logs') | ForEach-Object { Join-Path $old.FullName $_ } | Where-Object { Test-Path -LiteralPath $_ }",
+        "    if ($files) {",
+        "        if (Get-Process -Name RemoteX -ErrorAction SilentlyContinue) { throw 'Exit RemoteX before migrating portable data.' }",
+        "        $stage = New-Item -Path (Join-Path $dir 'data') -ItemType Directory -ErrorAction Stop",
+        "        Copy-Item -LiteralPath $files -Destination $stage.FullName -Recurse -Force -ErrorAction Stop",
+        "    }",
+        "}"
+    ],
+    "post_install": [
+        "'FORCE_INTO_PORTABLE_MODE','SCOOP_MANAGED' | ForEach-Object { New-Item -Path (Join-Path $dir $_) -ItemType File -Force -ErrorAction Stop | Out-Null }",
+        "# The published 2.0.15 reads portable files beside its executable.",
+        "if ($manifest.version -eq '2.0.15') {",
+        "    $data = Join-Path $persist_dir 'data'",
+        "    foreach ($name in @('RemoteX.json','RemoteX.dataSources.json','RemoteX.db','RemoteX.db-wal','RemoteX.db-shm','RemoteX.db-journal','Protocols','.icons','.locality','.logs')) {",
+        "        $path = Join-Path $data $name",
+        "        if (Test-Path -LiteralPath $path) { Copy-Item -LiteralPath $path -Destination $dir -Recurse -Force -ErrorAction Stop }",
+        "    }",
+        "}"
+    ],
     "checkver": {
         "github": "https://github.com/aiclu/RemoteX"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64.zip"
+                "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64-self-contained.zip"
             }
         }
-    }
+    },
+    "persist": "data",
+    "pre_uninstall": [
+        "if ((Split-Path $dir -Leaf) -eq '2.0.15' -and (Test-Path -LiteralPath (Join-Path $dir 'RemoteX.json'))) {",
+        "    if (Get-Process -Name RemoteX -ErrorAction SilentlyContinue) { throw 'Exit RemoteX before upgrading or uninstalling.' }",
+        "    $data = Join-Path $persist_dir 'data'",
+        "    $stage = New-Item -Path (Join-Path $persist_dir ('snapshot-' + [guid]::NewGuid().ToString('N'))) -ItemType Directory -ErrorAction Stop",
+        "    foreach ($name in @('RemoteX.json','RemoteX.dataSources.json','RemoteX.db','RemoteX.db-wal','RemoteX.db-shm','RemoteX.db-journal','Protocols','.icons','.locality','.logs')) {",
+        "        $path = Join-Path $dir $name",
+        "        if (Test-Path -LiteralPath $path) { Copy-Item -LiteralPath $path -Destination $stage.FullName -Recurse -Force -ErrorAction Stop }",
+        "    }",
+        "    $backup = Join-Path $persist_dir ('before-' + $stage.Name)",
+        "    [IO.Directory]::Move($data, $backup)",
+        "    try { [IO.Directory]::Move($stage.FullName, $data) } catch { [IO.Directory]::Move($backup, $data); throw }",
+        "}"
+    ]
 }
