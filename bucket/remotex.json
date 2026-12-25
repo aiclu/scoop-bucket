@@ -3,10 +3,11 @@
     "description": "One Remote Access Manager to Rule Them All",
     "homepage": "https://github.com/aiclu/RemoteX",
     "license": "GPL-3.0",
+    "notes": "Requires .NET 10 Desktop Runtime (Microsoft.WindowsDesktop.App 10.0).",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.15/RemoteX-2.0.15-net10-x64-self-contained.zip",
-            "hash": "c91be2013a3b0b7b1b4151cba9827269748401ea7d5b8a1ad89f28f847f81bf1"
+            "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.15/RemoteX-2.0.15-net10-x64.zip",
+            "hash": "a2a8d3d730dbde3fd42e91871c9dabcdbc66e096cdc04b2f89e2e52478333d93"
         }
     },
     "bin": "RemoteX.exe",
@@ -16,7 +17,7 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64-self-contained.zip"
+                "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64.zip"
             }
         }
     }
