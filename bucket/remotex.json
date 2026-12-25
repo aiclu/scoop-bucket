@@ -1,0 +1,23 @@
+{
+    "version": "2.0.15",
+    "description": "One Remote Access Manager to Rule Them All",
+    "homepage": "https://github.com/aiclu/RemoteX",
+    "license": "GPL-3.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.15/RemoteX-2.0.15-net10-x64-self-contained.zip",
+            "hash": "c91be2013a3b0b7b1b4151cba9827269748401ea7d5b8a1ad89f28f847f81bf1"
+        }
+    },
+    "bin": "RemoteX.exe",
+    "checkver": {
+        "github": "https://github.com/aiclu/RemoteX"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64-self-contained.zip"
+            }
+        }
+    }
+}
