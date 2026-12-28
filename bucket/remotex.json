@@ -1,13 +1,13 @@
 {
-  "version": "2.0.16",
+  "version": "2.0.17",
   "description": "RemoteX remote session manager and launcher (self-contained x64)",
   "homepage": "https://github.com/aiclu/RemoteX",
   "license": "GPL-3.0",
   "notes": "Close RemoteX before 'scoop update remotex'. Back up portable files before cleanup. See https://github.com/aiclu/scoop-bucket#remotex",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.16/RemoteX-2.0.16-net10-x64-self-contained.zip",
-      "hash": "3e6292b3532490b864f3f5c4c6f9cf4eb29d701f20c43786a1b565048dac8ca3"
+      "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.17/RemoteX-2.0.17-net10-x64-self-contained.zip",
+      "hash": "2a7929b54b3d632e12f3e3b3fdd48a3e8a46807c806dc44890e5fe1960ec9f4d"
     }
   },
   "bin": "RemoteX.exe",
