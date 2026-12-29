@@ -27,6 +27,24 @@ GitHub Actions 每 6 小时检查一次，也可在 Actions 中手动运行 Sync
 
 本地可用 PowerShell 7 运行 `./scripts/update-remotex.ps1 -Verify`，只验证当前清单与最新正式包，不写入文件。
 
+## Argus
+
+Windows 任务管理器，支持 x64 和 ARM64。仅支持当前用户安装。安装和卸载前请退出 Argus，包括托盘进程。
+
+```powershell
+scoop install aiclu/argus
+argus-update
+scoop uninstall argus
+```
+
+更新全部 Scoop 应用可运行 `argus-update -All`。这两个更新命令都会先尝试正常关闭 Argus，更新结束后仅恢复原先运行的实例。若 Argus 仍驻留托盘，请在 25 秒内手动退出，超时会取消更新。直接运行 `scoop update *` 时，Scoop 默认跳过正在运行的应用。
+
+首次安装会将 `%APPDATA%\dev.argus.taskmanager` 和 `%LOCALAPPDATA%\dev.argus.taskmanager` 中的文件分别迁移到 `persist\argus\roaming` 和 `persist\argus\local`，校验 SHA256 后在原路径建立目录联接。若同一份配置两边都存在，先备份并手动解决冲突。不要同时使用独立安装版或在应用内升级。
+
+普通卸载移除本清单对应的两个联接，保留数据供重装使用。**`scoop uninstall -p argus` 会同时删除持久化目录，包括从 AppData 迁入的配置和历史记录。**
+
+清单包含 `checkver` 和 `autoupdate` 规则，使用上游发布页的 `SHA256SUMS.txt`。现有 RemoteX 定时任务不更新 Argus。
+
 ## 添加新应用
 
 1. 在 `bucket/` 下新建 `<app>.json`，例如 `bucket/hello.json`：
