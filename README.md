@@ -4,12 +4,27 @@ Xiangyu 的个人 Scoop bucket。
 
 ## RemoteX
 
-Windows x64 自包含包，包含 .NET 10 运行时。可从开始菜单或终端 `remotex` 启动。
+Windows x64 只需一个安装命令。首次使用本仓库时，先添加 `aiclu`。安装后从开始菜单或终端 `remotex` 启动。
 
 ```powershell
 scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
 scoop install aiclu/remotex
 ```
+
+### 自动选择安装包
+
+首次安装、升级到新版本或强制重装时，清单会检查本机的 .NET 10 Desktop Runtime（x64），只下载或复用一个程序包。
+
+| 检测结果 | 选择的包 | 2.0.17 下载大小 |
+| --- | --- | --- |
+| 找到可用的 x64 桌面运行时和匹配的核心运行时 | 框架依赖版 | 约 21.5 MB |
+| 没有安装、仅有其他主版本、只有基础运行时或检测失败 | 自包含版 | 约 89.6 MB |
+
+两种包共用同一个 `persist` 数据目录。安装脚本不会安装或卸载系统运行时。若是多人共用的全局安装，检测依据是执行安装的用户环境。
+
+同版本普通更新不会重新检测。如果安装或卸载了 .NET 10 桌面运行时，或要让旧清单安装的同版本立即切换，请先从托盘退出 RemoteX，运行 `scoop update` 同步仓库，再运行 `scoop update remotex -f`。
+
+### 更新与卸载
 
 更新前从托盘退出 RemoteX，再运行 `scoop update` 和 `scoop update remotex`。卸载用 `scoop uninstall remotex`，普通卸载保留持久化目录。**`scoop uninstall -p remotex` 会删除持久化数据和其中的备份。**
 
@@ -23,9 +38,13 @@ scoop install aiclu/remotex
 
 ### 清单维护
 
-GitHub Actions 每 6 小时检查一次，也可在 Actions 中手动运行 Sync RemoteX。只跟踪正式版，下载并核对自包含包的 SHA256 和必要文件，再更新 main 分支的清单。需要仓库允许 Actions 写入 main。包名或 .NET 主版本改变时同步修改脚本与清单。
+GitHub Actions 每 6 小时检查一次，也可在 Actions 中手动运行 Sync RemoteX。只跟踪正式版，核对对应标签的 LICENSE、两种 x64 ZIP 的 GitHub SHA256 摘要和包内的 `RemoteX.exe`、`updater.exe`，全部通过才更新 main 分支的清单。需要仓库允许 Actions 写入 main。包名或 .NET 主版本改变时同步修改脚本与清单。
 
-本地可用 PowerShell 7 运行 `./scripts/update-remotex.ps1 -Verify`，只验证当前清单与最新正式包，不写入文件。
+Scoop 先取经过固定哈希校验的 LICENSE（约 34 KiB），再由安装脚本通过 Scoop 下载器获取选中的 ZIP，使用独立缓存和 SHA256 校验。请使用近期版本的 Scoop。单独执行 `scoop download remotex` 只会缓存 LICENSE。
+
+如果升级时 ZIP 下载或校验失败，Scoop 可能已解除旧版的 `current` 链接。先保留旧版本和持久化数据，不要执行 `scoop cleanup` 或带 `-p` 的卸载。旧版本仍在时，可用 `scoop reset remotex@2.0.16` 恢复入口（将示例版本换成实际旧版本），排除故障后再运行 `scoop update remotex`。
+
+本地用 PowerShell 7 运行 `./scripts/test-remotex.ps1` 离线检查选包逻辑。运行 `./scripts/update-remotex.ps1 -Verify` 可下载并验证当前清单与最新正式包，不改写清单。
 
 ## Argus
 

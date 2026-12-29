@@ -14,16 +14,19 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Check stable release and verify x64 package
+      - name: Check stable release and verify both x64 packages
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/update-remotex.ps1
+      - name: Test RemoteX package selection
+        shell: pwsh
+        run: ./scripts/test-remotex.ps1
       - name: Update manifest if needed
         shell: pwsh
         run: |

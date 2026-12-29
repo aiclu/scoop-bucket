@@ -1,13 +1,13 @@
 {
   "version": "2.0.17",
-  "description": "RemoteX remote session manager and launcher (self-contained x64)",
+  "description": "RemoteX remote session manager and launcher (x64, automatic .NET 10 Desktop runtime detection)",
   "homepage": "https://github.com/aiclu/RemoteX",
   "license": "GPL-3.0",
   "notes": "Close RemoteX before 'scoop update remotex'. Back up portable files before cleanup. See https://github.com/aiclu/scoop-bucket#remotex",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/aiclu/RemoteX/releases/download/v2.0.17/RemoteX-2.0.17-net10-x64-self-contained.zip",
-      "hash": "2a7929b54b3d632e12f3e3b3fdd48a3e8a46807c806dc44890e5fe1960ec9f4d"
+      "url": "https://raw.githubusercontent.com/aiclu/RemoteX/v2.0.17/LICENSE",
+      "hash": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     }
   },
   "bin": "RemoteX.exe",
@@ -43,13 +43,6 @@
   "checkver": {
     "github": "https://github.com/aiclu/RemoteX"
   },
-  "autoupdate": {
-    "architecture": {
-      "64bit": {
-        "url": "https://github.com/aiclu/RemoteX/releases/download/v$version/RemoteX-$version-net10-x64-self-contained.zip"
-      }
-    }
-  },
   "persist": "data",
   "pre_uninstall": [
     "if ((Split-Path $dir -Leaf) -eq '2.0.15' -and (Test-Path -LiteralPath (Join-Path $dir 'RemoteX.json'))) {",
@@ -64,5 +57,81 @@
     "    [IO.Directory]::Move($data, $backup)",
     "    try { [IO.Directory]::Move($stage.FullName, $data) } catch { [IO.Directory]::Move($backup, $data); throw }",
     "}"
-  ]
+  ],
+  "installer": {
+    "script": [
+      "$ErrorActionPreference = 'Stop'",
+      "$frameworkHash = 'b626883950d89ec1455d035a70978de35939fc434604177369d9f077a62a70f3'",
+      "$selfContainedHash = '2a7929b54b3d632e12f3e3b3fdd48a3e8a46807c806dc44890e5fe1960ec9f4d'",
+      "function Get-RemoteXDotnetRoot {",
+      "    foreach ($root in @($env:DOTNET_ROOT_X64, $env:DOTNET_ROOT)) {",
+      "        if ($root -and [IO.Directory]::Exists($root)) { return $root }",
+      "    }",
+      "    $hive = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry32')",
+      "    try {",
+      "        $key = $hive.OpenSubKey('SOFTWARE\\dotnet\\Setup\\InstalledVersions\\x64')",
+      "        if ($key) {",
+      "            try { $root = $key.GetValue('InstallLocation') } finally { $key.Dispose() }",
+      "            if ($root) { return $root }",
+      "        }",
+      "    } finally { $hive.Dispose() }",
+      "    $programs = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }",
+      "    $root = Join-Path $programs 'dotnet'",
+      "    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { return Join-Path $root 'x64' }",
+      "    return $root",
+      "}",
+      "function Get-RemoteXRuntimeVersion($path, $pattern) {",
+      "    Get-ChildItem -LiteralPath $path -Directory -ErrorAction Stop | Where-Object { $_.Name -match $pattern } | ForEach-Object { [version]$_.Name } | Sort-Object -Descending | Select-Object -First 1",
+      "}",
+      "function Test-RemoteXAmd64($path) {",
+      "    $pe = [IO.BinaryReader]::new([IO.File]::OpenRead($path))",
+      "    try {",
+      "        if ($pe.ReadUInt16() -ne 0x5a4d) { return $false }",
+      "        $pe.BaseStream.Position = 0x3c",
+      "        $pe.BaseStream.Position = $pe.ReadUInt32()",
+      "        if ($pe.ReadUInt32() -ne 0x4550 -or $pe.ReadUInt16() -ne 0x8664) { return $false }",
+      "        $pe.BaseStream.Position += 18",
+      "        return $pe.ReadUInt16() -eq 0x20b",
+      "    } finally { $pe.Dispose() }",
+      "}",
+      "function Test-RemoteXDesktop {",
+      "    try {",
+      "        $root = Get-RemoteXDotnetRoot",
+      "        $desktop = Join-Path $root 'shared\\Microsoft.WindowsDesktop.App'",
+      "        $core = Join-Path $root 'shared\\Microsoft.NETCore.App'",
+      "        $fxr = Join-Path $root 'host\\fxr'",
+      "        $net10 = '^10\\.0\\.\\d+$'",
+      "        $ui = Get-RemoteXRuntimeVersion $desktop $net10",
+      "        $runtime = Get-RemoteXRuntimeVersion $core $net10",
+      "        $hostVersion = Get-RemoteXRuntimeVersion $fxr '^\\d+\\.\\d+\\.\\d+$'",
+      "        if (!$ui -or !$runtime -or $runtime -lt $ui -or !$hostVersion -or $hostVersion.Major -lt 10) { return $false }",
+      "        foreach ($file in @(\"$desktop\\$ui\\Microsoft.WindowsDesktop.App.deps.json\", \"$desktop\\$ui\\PresentationFramework.dll\", \"$desktop\\$ui\\System.Windows.Forms.dll\", \"$core\\$runtime\\Microsoft.NETCore.App.deps.json\")) {",
+      "            if ([IO.FileInfo]::new($file).Length -le 0) { return $false }",
+      "        }",
+      "        foreach ($dll in @(\"$desktop\\$ui\\wpfgfx_cor3.dll\", \"$core\\$runtime\\coreclr.dll\", \"$fxr\\$hostVersion\\hostfxr.dll\")) {",
+      "            if (!(Test-RemoteXAmd64 $dll)) { return $false }",
+      "        }",
+      "        return $true",
+      "    } catch { return $false }",
+      "}",
+      "if (Test-RemoteXDesktop) {",
+      "    Write-Host 'RemoteX: .NET 10 Desktop x64 detected. Using framework-dependent package.'",
+      "    $suffix = ''",
+      "    $digest = $frameworkHash",
+      "} else {",
+      "    Write-Host 'RemoteX: .NET 10 Desktop x64 not confirmed. Using self-contained package.'",
+      "    $suffix = '-self-contained'",
+      "    $digest = $selfContainedHash",
+      "}",
+      "$release = $manifest.version",
+      "if ($release -notmatch '^\\d+\\.\\d+\\.\\d+$' -or $digest -notmatch '^[a-f0-9]{64}$') { throw 'Invalid RemoteX package metadata.' }",
+      "$package = [pscustomobject]@{ url = \"https://github.com/aiclu/RemoteX/releases/download/v$release/RemoteX-$release-net10-x64$suffix.zip\"; hash = $digest }",
+      "# Scoop update only pre-checks the manifest URL. Always verify the selected ZIP too.",
+      "$zip = Invoke-ScoopDownload 'remotex' $release $package $bucket '64bit' $dir $use_cache $true",
+      "Invoke-Extraction -Path $dir -Name $zip -Manifest $package -ProcessorArchitecture '64bit'",
+      "foreach ($exe in 'RemoteX.exe','updater.exe') {",
+      "    if ((Get-Item -LiteralPath (Join-Path $dir $exe)).Length -le 0) { throw \"Invalid RemoteX package: $exe\" }",
+      "}"
+    ]
+  }
 }
