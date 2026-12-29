@@ -45,6 +45,22 @@ scoop uninstall argus
 
 清单包含 `checkver` 和 `autoupdate` 规则，使用上游发布页的 `SHA256SUMS.txt`。现有 RemoteX 定时任务不更新 Argus。
 
+### Argus 管理员运行
+
+运行 `argus-update -CheckAdmin` 只检查当前账户，不启动或退出 Argus。已安装旧版清单但程序版本相同时，先从托盘退出 Argus，再用 `scoop update argus -f` 重新应用清单。
+
+| 检查结果 | 含义与处理 |
+|---|---|
+| `Absent` | 未发现当前账户的管理员任务和受保护副本。 |
+| `Synced` | 计划任务指向预期的受保护副本，授权来源匹配当前安装，副本与主程序的 SHA256 一致。 |
+| `Stale`、`SourceMismatch` | 副本内容或授权来源已变化。关闭管理员运行，从 Scoop 当前版本启动 Argus，按需重新开启并复查。 |
+| `Incomplete`、`TaskMismatch`、`Leftovers` | 任务、授权文件或副本不完整、不匹配，或关闭管理员运行后仍有文件残留。请在 Argus 中检查系统组件。 |
+| `Unknown` | 无法核实状态，请检查任务计划程序和当前账户的读取权限后重试。 |
+
+更新命令在更新前后检查状态。更新后若状态异常或原先同步的管理员组件消失，跳过自动重启并提示处理。清单不会自动提权、重建任务或覆盖受保护副本。
+
+普通卸载和 `-p` 卸载均要求状态为 `Absent`。请先备份配置，关闭管理员运行。若仍有残留，使用 Argus 的“清理系统组件”，保留用户数据，再退出并复查。检查范围限于当前账户的 Argus 管理员任务和运行目录，其他系统级功能需要在应用内单独管理。
+
 ## 添加新应用
 
 1. 在 `bucket/` 下新建 `<app>.json`，例如 `bucket/hello.json`：
