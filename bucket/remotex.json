@@ -1,12 +1,12 @@
 {
-  "version": "2.0.17",
+  "version": "2.1.0",
   "description": "RemoteX remote session manager and launcher (x64, automatic .NET 10 Desktop runtime detection)",
   "homepage": "https://github.com/aiclu/RemoteX",
   "license": "GPL-3.0",
   "notes": "Close RemoteX before 'scoop update remotex'. Back up portable files before cleanup. See https://github.com/aiclu/scoop-bucket#remotex",
   "architecture": {
     "64bit": {
-      "url": "https://raw.githubusercontent.com/aiclu/RemoteX/v2.0.17/LICENSE",
+      "url": "https://raw.githubusercontent.com/aiclu/RemoteX/v2.1.0/LICENSE",
       "hash": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     }
   },
@@ -61,8 +61,8 @@
   "installer": {
     "script": [
       "$ErrorActionPreference = 'Stop'",
-      "$frameworkHash = 'b626883950d89ec1455d035a70978de35939fc434604177369d9f077a62a70f3'",
-      "$selfContainedHash = '2a7929b54b3d632e12f3e3b3fdd48a3e8a46807c806dc44890e5fe1960ec9f4d'",
+      "$frameworkHash = 'fd1350531c4e59c68a900f405cddb4767032d87fe6111211ca2bcca535b2305c'",
+      "$selfContainedHash = 'ed46e92c0746db8b7528c9d1bfe6f5267e141ba55c620b0f2a32fb4cee66eb64'",
       "function Get-RemoteXDotnetRoot {",
       "    foreach ($root in @($env:DOTNET_ROOT_X64, $env:DOTNET_ROOT)) {",
       "        if ($root -and [IO.Directory]::Exists($root)) { return $root }",
